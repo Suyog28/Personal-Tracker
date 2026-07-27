@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prep Trail — full-stack interview prep tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f4ee;
+    --ink:#1c2a22;
+    --ink-soft:#4b5a51;
+    --ink-faint:#8b968e;
+    --paper:#ffffff;
+    --line:#dbe1d7;
+    --moss:#2f6d5c;
+    --moss-dark:#1f4a3f;
+    --moss-tint:#e3ede8;
+    --amber:#d99b2b;
+    --amber-tint:#faf0dc;
+    --coral:#c1583c;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:2.5rem 1.5rem 5rem;}
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;margin:0;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--moss);
+    margin:0 0 6px;
+  }
+  .lede{color:var(--ink-soft);font-size:15px;line-height:1.6;margin:8px 0 0;}
+  /* onboarding */
+  #onboard{display:none;}
+  .step{display:none;animation:rise .35s ease;}
+  .step.active{display:block;}
+  @keyframes rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .q-title{font-size:20px;margin:2rem 0 1rem;}
+  .opt{
+    display:block;width:100%;text-align:left;
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:10px;font-family:'Inter',sans-serif;font-size:15px;color:var(--ink);
+    cursor:pointer;transition:border-color .15s, background .15s;
+  }
+  .opt:hover{border-color:var(--moss);}
+  .opt.sel{border-color:var(--moss);background:var(--moss-tint);color:var(--moss-dark);font-weight:500;}
+  .name-input{
+    width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);
+    font-family:'Inter',sans-serif;font-size:15px;background:var(--paper);color:var(--ink);
+  }
+  .name-input:focus{outline:none;border-color:var(--moss);}
+  .btn{
+    font-family:'Inter',sans-serif;font-weight:500;font-size:14px;
+    padding:11px 20px;border-radius:10px;border:1px solid var(--moss-dark);
+    background:var(--moss);color:#fff;cursor:pointer;
+  }
+  .btn:disabled{opacity:.35;cursor:not-allowed;}
+  .btn.ghost{background:transparent;color:var(--ink-soft);border-color:var(--line);}
+  .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;}
+  .dots{display:flex;gap:6px;}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--line);}
+  .dot.on{background:var(--moss);}
+  /* dashboard */
+  #dash{display:none;}
+  .top-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem;}
+  .greet{font-size:26px;}
+  .reset-link{font-size:13px;color:var(--ink-faint);text-decoration:underline;cursor:pointer;background:none;border:none;font-family:'Inter',sans-serif;}
+  .stat-row{display:flex;gap:10px;margin-bottom:2rem;}
+  .stat{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;}
+  .stat .n{font-family:'Fraunces',serif;font-size:26px;}
+  .stat .l{font-size:12px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em;font-family:'JetBrains Mono',monospace;}
+  /* trail */
+  .trail-wrap{margin-bottom:2rem;}
+  .trail{display:flex;gap:3px;align-items:flex-end;height:34px;}
+  .peg{flex:1;height:8px;border-radius:3px;background:var(--line);}
+  .peg.done{background:var(--moss);}
+  .peg.today{outline:2px solid var(--amber);outline-offset:2px;}
+  .peg.future{background:var(--line);opacity:.5;}
+  /* tasks */
+  .week-card{background:var(--moss-tint);border-radius:var(--radius);padding:16px 18px;margin-bottom:1.25rem;}
+  .week-card .wk{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--moss-dark);text-transform:uppercase;letter-spacing:.05em;}
+  .week-card p{margin:4px 0 0;font-size:14px;color:var(--moss-dark);line-height:1.5;}
+  .task{
+    display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer;
+  }
+  .task:last-child{padding-bottom:0;}
+  .box{
+    margin-top:2px;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--ink-faint);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .box.checked{background:var(--moss);border-color:var(--moss);}
+  .box svg{width:13px;height:13px;display:none;}
+  .box.checked svg{display:block;}
+  .task-title{font-size:15px;font-weight:500;margin:0;}
+  .task-title.done{text-decoration:line-through;color:var(--ink-faint);}
+  .task-meta{font-size:13px;color:var(--ink-soft);margin:2px 0 0;}
+  .task-min{color:var(--ink-faint);font-weight:400;font-family:'JetBrains Mono',monospace;font-size:12px;}
+  .footer-note{margin-top:2.5rem;font-size:13px;color:var(--ink-faint);text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="onboard">
+    <div class="eyebrow">Prep trail</div>
+    <h1>Build your prep plan</h1>
+    <p class="lede">Four weeks of paced practice. Answer a few questions — the plan adjusts to your time and priorities.</p>
+
+    <div class="step active" data-step="0">
+      <p class="q-title">What should we call you?</p>
+      <input class="name-input" id="nameInput" placeholder="Your name" autocomplete="off">
+      <div class="nav-row">
+        <span></span>
+        <button class="btn" onclick="goStep(1)" id="nameNext" disabled>Continue</button>
+      </div>
+    </div>
+
+    <div class="step" data-step="1">
+      <p class="q-title">How much time can you commit per day?</p>
+      <button class="opt" data-field="time" data-value="tight">30–45 min · tight on time</button>
+      <button class="opt" data-field="time" data-value="moderate">1–1.5 hrs · moderate</button>
+      <button class="opt" data-field="time" data-value="dedicated">2+ hrs · dedicated blocks</button>
+      <div class="nav-row">
+        <button class="btn ghost" onclick="goStep(0)">Back</button>
+        <button class="btn" onclick="goStep(2)" id="timeNext" disabled>Continue</button>
+      </div>
+    </div>
+
+    <div class="step" data-step="2">
+      <p class="q-title">Where's your priority?</p>
+      <button class="opt" data-field="priority" data-value="js_first">Rebuild JS / React fundamentals first</button>
+      <button class="opt" data-field="priority" data-value="dsa_first">Jump straight to DSA + interview prep</button>
+      <button class="opt" data-field="priority" data-value="balanced">Balance both together</button>
+      <div class="nav-row">
+        <button class="btn ghost" onclick="goStep(1)">Back</button>
+        <button class="btn" onclick="createPlan()" id="finishBtn" disabled>Build my plan</button>
+      </div>
+    </div>
+
+    <div class="dots" style="margin-top:2rem;justify-content:center;">
+      <div class="dot on" id="dot0"></div><div class="dot" id="dot1"></div><div class="dot" id="dot2"></div>
+    </div>
+  </div>
+
+  <div id="dash">
+    <div class="top-row">
+      <div>
+        <div class="eyebrow" id="dashWeek">Week 1</div>
+        <h2 class="greet" id="dashGreet">Hey there</h2>
+      </div>
+      <button class="reset-link" onclick="resetProfile()">Start over</button>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><div class="n" id="statDay">1</div><div class="l">Day of 28</div></div>
+      <div class="stat"><div class="n" id="statStreak">0</div><div class="l">Day streak</div></div>
+      <div class="stat"><div class="n" id="statToday">0/3</div><div class="l">Today</div></div>
+    </div>
+
+    <div class="trail-wrap">
+      <div class="trail" id="trail"></div>
+    </div>
+
+    <div class="week-card" id="weekFocus"></div>
+
+    <div id="taskList"></div>
+
+    <p class="footer-note">Your progress lives only in this browser. Nothing is sent anywhere.</p>
+  </div>
+
+</div>
+
+<script>
+const TEMPLATES = {
+  js_first: [
+    {js:"Closures, scope, hoisting, this-binding", dsa:"Arrays — read-only, no problems yet"},
+    {js:"Prototypes, event loop, async/await deep-dive", dsa:"Arrays + strings (easy)"},
+    {js:"React hooks, reconciliation, rendering behaviour", dsa:"Two pointers + sliding window"},
+    {js:"State management, custom hooks, component patterns", dsa:"HashMaps (easy–medium)"}
+  ],
+  dsa_first: [
+    {js:"Light review: closures + async/await", dsa:"Arrays + strings — build daily reps"},
+    {js:"Light review: React hooks basics", dsa:"Two pointers + sliding window"},
+    {js:"Light review: state management patterns", dsa:"HashMaps + linked lists"},
+    {js:"Frontend system design basics", dsa:"Trees + recursion (intro)"}
+  ],
+  balanced: [
+    {js:"Closures, prototypes, event loop, async/await", dsa:"Arrays + strings (easy)"},
+    {js:"React hooks deep-dive, reconciliation, performance", dsa:"Two pointers + sliding window"},
+    {js:"State management, custom hooks, React patterns", dsa:"HashMaps + linked lists"},
+    {js:"Frontend system design basics", dsa:"Trees + recursion (intro)"}
+  ]
+};
+const MINUTES = {
+  tight:      {js:20, dsa:15, review:10},
+  moderate:   {js:35, dsa:35, review:20},
+  dedicated:  {js:50, dsa:50, review:20}
+};
+const TASKS = [
+  {key:"js", label:"JS / React fundamentals"},
+  {key:"dsa", label:"DSA problem"},
+  {key:"review", label:"Review + flashcards"}
+];
+
+let draft = {};
+let step = 0;
+
+function goStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.querySelector('.step[data-step="'+n+'"]').classList.add('active');
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on', i<=n));
+  step = n;
+}
+
+document.getElementById('nameInput').addEventListener('input', e=>{
+  draft.name = e.target.value.trim();
+  document.getElementById('nameNext').disabled = draft.name.length === 0;
+});
+
+document.querySelectorAll('.opt').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const field = btn.dataset.field;
+    draft[field] = btn.dataset.value;
+    document.querySelectorAll('.opt[data-field="'+field+'"]').forEach(b=>b.classList.remove('sel'));
+    btn.classList.add('sel');
+    if(field==='time') document.getElementById('timeNext').disabled = false;
+    if(field==='priority') document.getElementById('finishBtn').disabled = false;
+  });
+});
+
+function todayKey(offset){
+  offset = offset || 0;
+  const d = new Date();
+  d.setDate(d.getDate()+offset);
+  return d.toISOString().slice(0,10);
+}
+
+function createPlan(){
+  const profile = {
+    name: draft.name,
+    time: draft.time,
+    priority: draft.priority,
+    startDate: todayKey(),
+    plan: TEMPLATES[draft.priority],
+    minutes: MINUTES[draft.time]
+  };
+  localStorage.setItem('prepTrailProfile', JSON.stringify(profile));
+  localStorage.setItem('prepTrailLog', JSON.stringify({}));
+  render();
+}
+
+function resetProfile(){
+  if(!confirm('This clears your plan and progress on this device. Continue?')) return;
+  localStorage.removeItem('prepTrailProfile');
+  localStorage.removeItem('prepTrailLog');
+  render();
+}
+
+function getProfile(){
+  const raw = localStorage.getItem('prepTrailProfile');
+  return raw ? JSON.parse(raw) : null;
+}
+function getLog(){
+  const raw = localStorage.getItem('prepTrailLog');
+  return raw ? JSON.parse(raw) : {};
+}
+function setLog(log){
+  localStorage.setItem('prepTrailLog', JSON.stringify(log));
+}
+
+function dayNumber(profile){
+  const start = new Date(profile.startDate);
+  const now = new Date(todayKey());
+  return Math.floor((now-start)/86400000)+1;
+}
+
+function toggleTask(key){
+  const log = getLog();
+  const k = todayKey();
+  log[k] = log[k] || {};
+  log[k][key] = !log[k][key];
+  setLog(log);
+  renderDash();
+}
+
+function computeStreak(log){
+  let streak = 0;
+  for(let i=0;i<60;i++){
+    const k = todayKey(-i);
+    const d = log[k];
+    const allDone = d && TASKS.every(t=>d[t.key]);
+    if(allDone) streak++;
+    else if(i===0) continue;
+    else break;
+  }
+  return streak;
+}
+
+function renderDash(){
+  const profile = getProfile();
+  const log = getLog();
+  const dayNum = Math.max(1, dayNumber(profile));
+  const weekIdx = Math.min(3, Math.floor((dayNum-1)/7));
+  const week = profile.plan[weekIdx];
+  const key = todayKey();
+  const dayLog = log[key] || {};
+
+  document.getElementById('dashWeek').textContent = 'Week '+(weekIdx+1)+' of 4';
+  document.getElementById('dashGreet').textContent = 'Hey ' + profile.name;
+  document.getElementById('statDay').textContent = Math.min(28,dayNum);
+  document.getElementById('statStreak').textContent = computeStreak(log);
+  const doneToday = TASKS.filter(t=>dayLog[t.key]).length;
+  document.getElementById('statToday').textContent = doneToday+'/3';
+
+  document.getElementById('weekFocus').innerHTML =
+    '<div class="wk">This week</div>' +
+    '<p><strong>JS/React —</strong> '+week.js+'</p>' +
+    '<p><strong>DSA —</strong> '+week.dsa+'</p>';
+
+  const trail = document.getElementById('trail');
+  trail.innerHTML = '';
+  for(let i=1;i<=28;i++){
+    const peg = document.createElement('div');
+    const k = todayKey(i-dayNum);
+    const d = log[k];
+    const allDone = d && TASKS.every(t=>d[t.key]);
+    let cls = 'peg';
+    if(i>dayNum) cls += ' future';
+    else if(allDone) cls += ' done';
+    if(i===dayNum) cls += ' today';
+    peg.className = cls;
+    trail.appendChild(peg);
+  }
+
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  TASKS.forEach(t=>{
+    const checked = !!dayLog[t.key];
+    const min = profile.minutes[t.key];
+    const focus = t.key==='js' ? week.js : t.key==='dsa' ? week.dsa : "Yesterday's DSA problem + today's concept";
+    const row = document.createElement('div');
+    row.className = 'task';
+    row.onclick = ()=>toggleTask(t.key);
+    row.innerHTML =
+      '<div class="box'+(checked?' checked':'')+'"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 12L13 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<div><p class="task-title'+(checked?' done':'')+'">'+t.label+' <span class="task-min">· '+min+' min</span></p>' +
+      '<p class="task-meta">'+focus+'</p></div>';
+    list.appendChild(row);
+  });
+}
+
+function render(){
+  const profile = getProfile();
+  if(profile){
+    document.getElementById('onboard').style.display = 'none';
+    document.getElementById('dash').style.display = 'block';
+    renderDash();
+  } else {
+    document.getElementById('onboard').style.display = 'block';
+    document.getElementById('dash').style.display = 'none';
+    goStep(0);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
